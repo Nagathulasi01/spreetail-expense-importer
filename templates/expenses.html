@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Expenses</title>
+  <style>
+    body { margin: 0; background: #f5f7fb; color: #1f2937; font-family: Arial, sans-serif; }
+    .page { max-width: 1200px; margin: 0 auto; padding: 32px 20px; }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .panel { background: #fff; border: 1px solid #dbe3ef; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    a { color: #2563eb; text-decoration: none; margin-right: 10px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    input, select, button { border-radius: 6px; padding: 10px; }
+    input, select { border: 1px solid #cbd5e1; }
+    button { border: 0; background: #2563eb; color: #fff; cursor: pointer; font-weight: 700; }
+    .error { background: #fef2f2; color: #991b1b; border-radius: 6px; margin-bottom: 14px; padding: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th { background: #111827; color: #fff; text-align: left; }
+    td, th { border: 1px solid #dbe3ef; padding: 10px; vertical-align: top; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>Expenses</h1>
+      <nav>
+        <a href="/">Import</a>
+        <a href="/groups">Groups</a>
+        <a href="/balances">Balances</a>
+        <a href="/settlements">Settlements</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </div>
+
+    <section class="panel">
+      <h2>Add Expense</h2>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post">
+        <input name="expense_date" placeholder="Date DD-MM-YYYY" required>
+        <input name="description" placeholder="Description" required>
+        <select name="paid_by">
+          {% for user in users %}
+          <option value="{{ user.name }}">{{ user.name }}</option>
+          {% endfor %}
+        </select>
+        <input name="amount" placeholder="Amount" required>
+        <input name="currency" value="INR" placeholder="Currency">
+        <select name="split_type">
+          <option value="equal">equal</option>
+          <option value="exact">exact</option>
+          <option value="share">share</option>
+          <option value="custom">custom</option>
+        </select>
+        <input name="split_details" placeholder="Custom splits: Aisha 100; Rohan 50">
+        <input name="notes" placeholder="Notes">
+        <button type="submit">Add Expense</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>All Expenses</h2>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>ID</th>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Paid By</th>
+            <th>Amount</th>
+            <th>Split Type</th>
+            <th>Splits</th>
+            <th>Status</th>
+          </tr>
+          {% for expense in expenses %}
+          <tr>
+            <td>{{ expense.id }}</td>
+            <td>{{ expense.expense_date }}</td>
+            <td>{{ expense.description }}</td>
+            <td>{{ expense.paid_by }}</td>
+            <td>{{ "%.2f"|format(expense.amount or 0) }} {{ expense.currency }}</td>
+            <td>{{ expense.split_type }}</td>
+            <td>{{ expense.splits }}</td>
+            <td>{{ expense.status }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8">No expenses yet.</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

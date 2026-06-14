@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Settlements</title>
+  <style>
+    body { margin: 0; background: #f5f7fb; color: #1f2937; font-family: Arial, sans-serif; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .panel { background: #fff; border: 1px solid #dbe3ef; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    a { color: #2563eb; text-decoration: none; margin-right: 10px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    input, select, button { border-radius: 6px; padding: 10px; }
+    input, select { border: 1px solid #cbd5e1; }
+    button { border: 0; background: #2563eb; color: #fff; cursor: pointer; font-weight: 700; }
+    .error { background: #fef2f2; color: #991b1b; border-radius: 6px; margin-bottom: 14px; padding: 10px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th { background: #111827; color: #fff; text-align: left; }
+    td, th { border: 1px solid #dbe3ef; padding: 10px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>Settlements</h1>
+      <nav>
+        <a href="/">Import</a>
+        <a href="/groups">Groups</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/balances">Balances</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </div>
+
+    <section class="panel">
+      <h2>Record Payment</h2>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="post">
+        <select name="payer">
+          {% for user in users %}
+          <option value="{{ user.name }}">{{ user.name }} paid</option>
+          {% endfor %}
+        </select>
+        <select name="receiver">
+          {% for user in users %}
+          <option value="{{ user.name }}">{{ user.name }} received</option>
+          {% endfor %}
+        </select>
+        <input name="amount" placeholder="Amount" required>
+        <input name="currency" value="INR" placeholder="Currency">
+        <input name="notes" placeholder="Notes">
+        <button type="submit">Save Settlement</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Settlement History</h2>
+      <table>
+        <tr>
+          <th>ID</th>
+          <th>Payer</th>
+          <th>Receiver</th>
+          <th>Amount</th>
+          <th>Date</th>
+          <th>Notes</th>
+        </tr>
+        {% for payment in settlements %}
+        <tr>
+          <td>{{ payment.id }}</td>
+          <td>{{ payment.payer }}</td>
+          <td>{{ payment.receiver }}</td>
+          <td>{{ "%.2f"|format(payment.amount or 0) }} {{ payment.currency }}</td>
+          <td>{{ payment.settled_at }}</td>
+          <td>{{ payment.notes }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No settlements recorded.</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+  </main>
+</body>
+</html>

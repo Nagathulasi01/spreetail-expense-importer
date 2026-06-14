@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Groups</title>
+  <style>
+    body { margin: 0; background: #f5f7fb; color: #1f2937; font-family: Arial, sans-serif; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .panel { background: #fff; border: 1px solid #dbe3ef; border-radius: 8px; padding: 20px; }
+    a { color: #2563eb; text-decoration: none; margin-right: 10px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th { background: #111827; color: #fff; text-align: left; }
+    td, th { border: 1px solid #dbe3ef; padding: 10px; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>{{ group_name }}</h1>
+      <nav>
+        <a href="/">Import</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/balances">Balances</a>
+        <a href="/settlements">Settlements</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </div>
+    <section class="panel">
+      <h2>Members</h2>
+      <table>
+        <tr>
+          <th>Name</th>
+          <th>Active From</th>
+          <th>Active To</th>
+          <th>Note</th>
+        </tr>
+        {% for member in memberships %}
+        <tr>
+          <td>{{ member.name }}</td>
+          <td>{{ member.active_from }}</td>
+          <td>{{ member.active_to }}</td>
+          <td>{{ member.note }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </section>
+  </main>
+</body>
+</html>

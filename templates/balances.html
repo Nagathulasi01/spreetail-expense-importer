@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Balances</title>
+  <style>
+    body { margin: 0; background: #f5f7fb; color: #1f2937; font-family: Arial, sans-serif; }
+    .page { max-width: 1200px; margin: 0 auto; padding: 32px 20px; }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .panel { background: #fff; border: 1px solid #dbe3ef; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .card { border: 1px solid #dbe3ef; border-radius: 8px; padding: 14px; background: #fff; }
+    .positive { color: #047857; }
+    .negative { color: #b91c1c; }
+    a { color: #2563eb; text-decoration: none; margin-right: 10px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th { background: #111827; color: #fff; text-align: left; }
+    td, th { border: 1px solid #dbe3ef; padding: 10px; }
+    details { border-top: 1px solid #dbe3ef; padding: 12px 0; }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>Balances</h1>
+      <nav>
+        <a href="/">Import</a>
+        <a href="/groups">Groups</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/settlements">Settlements</a>
+        <a href="/dashboard">Dashboard</a>
+      </nav>
+    </div>
+
+    <section class="panel">
+      <h2>Group Balance Summary</h2>
+      <div class="cards">
+        {% for name, amount in balances.items() %}
+        <div class="card">
+          <strong>{{ name }}</strong>
+          <p class="{{ 'positive' if amount > 0 else 'negative' if amount < 0 else '' }}">
+            {{ "%.2f"|format(amount) }}
+          </p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Who Owes Whom</h2>
+      <table>
+        <tr>
+          <th>From</th>
+          <th>To</th>
+          <th>Amount</th>
+        </tr>
+        {% for row in who_owes %}
+        <tr>
+          <td>{{ row["from"] }}</td>
+          <td>{{ row["to"] }}</td>
+          <td>{{ "%.2f"|format(row["amount"]) }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3">No outstanding balances.</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Individual Trace</h2>
+      {% for name, lines in traces.items() %}
+      <details>
+        <summary>{{ name }}</summary>
+        <ul>
+          {% for line in lines %}
+          <li>{{ line }}</li>
+          {% else %}
+          <li>No activity.</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endfor %}
+    </section>
+  </main>
+</body>
+</html>

@@ -1,24 +1,6 @@
-# Spreetail Expense Importer
+# Spreetail Shared Expense Importer
 
-A small Flask app for importing expense CSV files, detecting simple data issues, reviewing anomalies, and saving results to SQLite.
-
-## Features
-
-- Upload a CSV file from the browser.
-- Normalize common column names.
-- Detect rule-based anomalies:
-  - duplicate rows
-  - invalid or ambiguous dates
-  - negative or zero amounts
-  - settlement, refund, or reimbursement rows
-  - split type mismatches
-  - equal split conflicts with numeric/custom split details
-  - currency values that differ from the dominant currency
-- Save import jobs, expenses, and anomalies with SQLAlchemy.
-- Show an import summary and anomaly review table.
-- Dashboard with total imports, expenses, anomalies, and latest imports.
-- Export anomaly reports as CSV or JSON.
-- Pytest tests for key anomaly rules.
+A simple Flask MVP for shared expenses and CSV import review. The app supports demo login, a default flatmates group, manual expenses, settlements, balances, anomaly detection, dashboard totals, and CSV/JSON anomaly export.
 
 ## Setup
 
@@ -26,45 +8,106 @@ A small Flask app for importing expense CSV files, detecting simple data issues,
 python -m pip install -r requirements.txt
 ```
 
-## Run
+## Run Locally
 
 ```bash
 python -m src.app
 ```
 
-Open the local Flask URL shown in the terminal, usually:
+Open:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-## Test
+## Render Deployment
+
+The Render start command remains:
 
 ```bash
-python -m pytest -q
+gunicorn src.app:app
 ```
 
-## Export
+The existing `Procfile` also uses:
 
-After uploading a file, use the links shown on the results page:
+```text
+web: gunicorn src.app:app
+```
 
-- CSV: `/export/<import_id>`
-- JSON: `/export/<import_id>?format=json`
+## Demo Users
+
+Login is intentionally simple and session-based. Use one of:
+
+- Aisha
+- Rohan
+- Priya
+- Meera
+- Dev
+- Sam
+
+## Main Pages
+
+- `/login` - choose a demo user
+- `/logout` - clear the session
+- `/groups` - view the default group and membership dates
+- `/expenses` - add and list expenses
+- `/balances` - view balances, who owes whom, and balance traces
+- `/settlements` - record and list payments
+- `/dashboard` - summary dashboard and import history
+- `/` - CSV importer
+- `/upload` - CSV upload endpoint
+- `/export/<import_id>` - export anomaly report as CSV
+- `/export/<import_id>?format=json` - export anomaly report as JSON
+
+## CSV Import
+
+The importer keeps the existing behavior:
+
+- Upload a CSV file.
+- Normalize columns.
+- Detect anomalies.
+- Store the import job.
+- Store all expenses.
+- Store anomaly rows.
+- Show an anomaly review table.
+- Export anomalies as CSV or JSON.
+
+Imported expenses are also added to the shared-expense balance flow using the default group.
+
+## Anomaly Rules
+
+- Duplicate rows
+- Invalid or ambiguous dates
+- Negative amounts
+- Zero amounts
+- Settlement, refund, or reimbursement detection
+- Split type mismatch
+- Equal split with numeric/custom split details
+- Currency inconsistency when one row differs from the dominant currency
 
 ## Project Structure
 
 ```text
 src/
-  app.py              Flask routes and database save flow
+  app.py              Flask routes, forms, imports, balances
   anomaly_rules.py    Rule-based anomaly detection
   importer.py         CSV loading and report formatting
   database.py         SQLAlchemy models
   config.py           Paths and settings
 templates/
-  index.html          Upload and review UI
-  dashboard.html      Import dashboard
+  index.html          CSV import UI
+  login.html          Demo login
+  groups.html         Group membership page
+  expenses.html       Manual expense page
+  balances.html       Balance summary and trace
+  settlements.html    Settlement page
+  dashboard.html      Summary dashboard
 tests/
   test_rules.py       Rule tests
-.github/workflows/
-  ci.yml              GitHub Actions test workflow
+```
+
+## Tests
+
+```bash
+python -m pytest -q
 ```

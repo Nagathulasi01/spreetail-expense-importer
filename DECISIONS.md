@@ -1,21 +1,42 @@
 # Decisions
 
+## MVP Upgrade
+
+The project was upgraded from a CSV importer into a small shared expenses app with the minimum working features required by the assignment. Existing importer behavior was preserved.
+
 ## Flask
 
-Flask was chosen because the assignment needs a small web app with a few routes. It is easy to read, beginner-friendly, and avoids unnecessary framework complexity.
+Flask remains a good fit because the app has simple pages and form submissions. It keeps the code beginner-friendly and easy to deploy on Render.
 
 ## SQLite
 
-SQLite was chosen because it works locally without a separate database server. It is a good fit for a small import-review assignment and keeps setup simple.
+SQLite is used because it works locally and on a simple deployment without running a separate database service. This is enough for the assignment MVP.
 
 ## SQLAlchemy
 
-SQLAlchemy was used to define clear database models for import jobs, expenses, and anomalies. It keeps database code organized while still being readable.
+SQLAlchemy is used for relational models: users, groups, memberships, expenses, expense splits, settlements, import jobs, and anomalies. A small compatibility helper adds missing columns to existing local SQLite databases.
+
+## Demo Login
+
+Login is intentionally session-based with hardcoded demo users. There are no passwords because the assignment asks for simple authentication, not production security.
 
 ## Rule-Based Anomaly Detection
 
-The anomaly detection is intentionally rule-based instead of using machine learning. The required checks are clear business rules, so simple Python logic is easier to explain, test, and maintain.
+Anomaly detection remains rule-based. The required checks are deterministic business rules, so machine learning would add complexity without improving the assignment.
 
-## Export Routes
+## Balance Calculation
 
-The export route supports CSV by default and JSON with `?format=json`. This keeps the API small while covering both spreadsheet and programmatic review needs.
+Balances are calculated from expenses, splits, and settlements:
+
+- payer gets credited for the expense amount
+- split members owe their share
+- settlements adjust balances separately from expenses
+
+The who-owes-whom output is a simple netting calculation.
+
+## Limitations
+
+- Custom split parsing is basic and expects simple text like `Aisha 100; Rohan 50`.
+- There is only one seeded group.
+- Existing CSV rows are not edited by hand.
+- There is no production-grade authentication or database migration framework.

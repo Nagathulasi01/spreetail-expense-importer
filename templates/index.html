@@ -160,8 +160,19 @@
 <body>
   <main class="page">
     <div class="topbar">
-      <h1>Expense Importer</h1>
-      <a href="/dashboard">Dashboard</a>
+      <h1>Shared Expenses</h1>
+      <nav>
+        <a href="/groups">Groups</a>
+        <a href="/expenses">Expenses</a>
+        <a href="/balances">Balances</a>
+        <a href="/settlements">Settlements</a>
+        <a href="/dashboard">Dashboard</a>
+        {% if current_user %}
+        <a href="/logout">Logout {{ current_user }}</a>
+        {% else %}
+        <a href="/login">Login</a>
+        {% endif %}
+      </nav>
     </div>
 
     <section class="panel">
