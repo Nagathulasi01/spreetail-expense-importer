@@ -1,0 +1,283 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Expense Importer</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #1f2937;
+      font-family: Arial, sans-serif;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      color: #111827;
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="file"] {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      cursor: pointer;
+      font-weight: 700;
+      padding: 10px 16px;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .message {
+      border-radius: 6px;
+      margin-top: 16px;
+      padding: 12px;
+    }
+
+    .message.info {
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .message.error {
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .card span {
+      color: #64748b;
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .card strong {
+      color: #111827;
+      font-size: 26px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    th {
+      background: #111827;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    td, th {
+      border: 1px solid #dbe3ef;
+      padding: 10px;
+      vertical-align: top;
+    }
+
+    pre {
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      overflow-x: auto;
+      padding: 14px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>Expense Importer</h1>
+      <a href="/dashboard">Dashboard</a>
+    </div>
+
+    <section class="panel">
+      <h2>Upload CSV</h2>
+      <form id="f">
+        <input type="file" id="file" accept=".csv">
+        <button type="submit">Upload</button>
+      </form>
+      <div id="status"></div>
+    </section>
+
+    <section id="out"></section>
+  </main>
+
+  <script>
+    const form = document.getElementById('f');
+    const statusBox = document.getElementById('status');
+    const out = document.getElementById('out');
+
+    function showStatus(message, type) {
+      statusBox.innerHTML = `<div class="message ${type}">${message}</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+
+      const file = document.getElementById('file').files[0];
+
+      if (!file) {
+        showStatus('Please choose a CSV file before uploading.', 'error');
+        return;
+      }
+
+      showStatus('Uploading and checking expenses...', 'info');
+      out.innerHTML = '';
+
+      const fd = new FormData();
+      fd.append('file', file);
+
+      try {
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: fd
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          showStatus(data.error || 'Upload failed.', 'error');
+          return;
+        }
+
+        showStatus('Upload complete.', 'info');
+
+        const rows = data.anomaly_table.map(a => `
+          <tr>
+            <td>${a.row}</td>
+            <td>${escapeHtml(a.field)}</td>
+            <td>${escapeHtml(a.severity)}</td>
+            <td>${escapeHtml(a.message)}</td>
+            <td>${escapeHtml(a.action)}</td>
+          </tr>
+        `).join('');
+
+        out.innerHTML = `
+          <section class="panel">
+            <h2>Import Summary</h2>
+            <p><strong>Import ID:</strong> ${data.import_id}</p>
+
+            <div class="cards">
+              <div class="card"><span>Total rows</span><strong>${data.rows}</strong></div>
+              <div class="card"><span>Clean rows</span><strong>${data.clean_rows}</strong></div>
+              <div class="card"><span>Flagged rows</span><strong>${data.flagged_rows}</strong></div>
+              <div class="card"><span>Anomalies</span><strong>${data.anomalies}</strong></div>
+            </div>
+
+            <div class="actions">
+              <a href="/export/${data.import_id}">Export CSV</a>
+              <a href="/export/${data.import_id}?format=json">Export JSON</a>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>Anomaly Review Table</h3>
+            <div class="table-wrap">
+              <table>
+                <tr>
+                  <th>Row</th>
+                  <th>Field</th>
+                  <th>Severity</th>
+                  <th>Message</th>
+                  <th>Action</th>
+                </tr>
+                ${rows || '<tr><td colspan="5">No anomalies found.</td></tr>'}
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h3>Raw Report</h3>
+            <pre>${escapeHtml(data.report)}</pre>
+          </section>
+        `;
+      } catch (error) {
+        showStatus('Upload failed. Please check that the Flask server is running and try again.', 'error');
+      }
+    };
+  </script>
+</body>
+</html>

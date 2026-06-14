@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Expense Importer Dashboard</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #1f2937;
+      font-family: Arial, sans-serif;
+    }
+
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    h1, h2 {
+      margin: 0;
+      color: #111827;
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .card, .panel {
+      background: #ffffff;
+      border: 1px solid #dbe3ef;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .card span {
+      color: #64748b;
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .card strong {
+      color: #111827;
+      font-size: 26px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+    }
+
+    th {
+      background: #111827;
+      color: #ffffff;
+      text-align: left;
+    }
+
+    td, th {
+      border: 1px solid #dbe3ef;
+      padding: 10px;
+      vertical-align: top;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <a href="/">Upload CSV</a>
+    </div>
+
+    <section class="cards">
+      <div class="card"><span>Total imports</span><strong>{{ total_imports }}</strong></div>
+      <div class="card"><span>Total expenses</span><strong>{{ total_expenses }}</strong></div>
+      <div class="card"><span>Total anomalies</span><strong>{{ total_anomalies }}</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Latest Imports</h2>
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>ID</th>
+            <th>Filename</th>
+            <th>Uploaded</th>
+            <th>Total Rows</th>
+            <th>Clean Rows</th>
+            <th>Flagged Rows</th>
+            <th>Export</th>
+          </tr>
+          {% for job in latest_imports %}
+          <tr>
+            <td>{{ job.id }}</td>
+            <td>{{ job.filename }}</td>
+            <td>{{ job.uploaded_at }}</td>
+            <td>{{ job.total_rows }}</td>
+            <td>{{ job.clean_rows }}</td>
+            <td>{{ job.flagged_rows }}</td>
+            <td>
+              <a href="/export/{{ job.id }}">CSV</a>
+              |
+              <a href="/export/{{ job.id }}?format=json">JSON</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="7">No imports yet.</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
